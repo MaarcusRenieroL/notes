@@ -1,6 +1,6 @@
 import { NoteDetailPage } from "~/components/pages/public/note-detail-page";
 import { NotFoundPanel } from "~/components/pages/public/not-found-panel";
-import { getNoteBySlug } from "~/libs/content";
+import { getNoteBySlug } from "~/server/content/queries";
 
 type ProblemNotePageProps = {
   params: Promise<{ platform: string; slug: string }>;
@@ -10,7 +10,7 @@ export default async function ProblemNotePage({
   params,
 }: ProblemNotePageProps) {
   const { platform, slug } = await params;
-  const note = getNoteBySlug(slug);
+  const note = await getNoteBySlug(slug);
 
   if (!note) {
     return (

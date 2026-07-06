@@ -1,6 +1,6 @@
 import { NoteDetailPage } from "~/components/pages/public/note-detail-page";
 import { NotFoundPanel } from "~/components/pages/public/not-found-panel";
-import { getNoteBySlug } from "~/libs/content";
+import { getNoteBySlug } from "~/server/content/queries";
 
 type DsaNotePageProps = {
   params: Promise<{ topic: string; slug: string }>;
@@ -8,7 +8,7 @@ type DsaNotePageProps = {
 
 export default async function DsaNotePage({ params }: DsaNotePageProps) {
   const { topic, slug } = await params;
-  const note = getNoteBySlug(slug);
+  const note = await getNoteBySlug(slug);
 
   if (!note) {
     return (

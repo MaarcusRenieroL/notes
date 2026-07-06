@@ -3,9 +3,11 @@ import { AdminCard } from "~/components/pages/admin/admin-card";
 import { AdminShell } from "~/components/pages/admin/admin-shell";
 import { AdminTable } from "~/components/pages/admin/admin-table";
 import { Button } from "~/components/ui/button";
-import { tagRows } from "~/libs/admin-ui";
+import { getTagsList } from "~/server/content/admin-queries";
 
-export default function AdminTagsPage() {
+export default async function AdminTagsPage() {
+  const tagRows = await getTagsList();
+
   return (
     <AdminShell
       title="tags"

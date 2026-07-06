@@ -3,9 +3,11 @@ import { AdminCard } from "~/components/pages/admin/admin-card";
 import { AdminShell } from "~/components/pages/admin/admin-shell";
 import { AdminTable } from "~/components/pages/admin/admin-table";
 import { Button } from "~/components/ui/button";
-import { problemRows } from "~/libs/admin-ui";
+import { getProblemsList } from "~/server/content/admin-queries";
 
-export default function AdminProblemsPage() {
+export default async function AdminProblemsPage() {
+  const problemRows = await getProblemsList();
+
   return (
     <AdminShell
       title="problems"

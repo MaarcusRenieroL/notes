@@ -1,13 +1,49 @@
 import Link from "next/link";
-import { ArrowRightIcon, LightbulbIcon, PlusIcon } from "lucide-react";
+import {
+  ArchiveIcon,
+  ArrowRightIcon,
+  CheckCircle2Icon,
+  FileTextIcon,
+  LightbulbIcon,
+  PlusIcon,
+} from "lucide-react";
 import { AdminCard } from "~/components/pages/admin/admin-card";
 import { AdminShell } from "~/components/pages/admin/admin-shell";
 import { MetaChip } from "~/components/pages/public/meta-chip";
 import { Button } from "~/components/ui/button";
-import { adminStats, integrationHints } from "~/libs/admin-ui";
-import { notes } from "~/libs/content";
+import { integrationHints } from "~/libs/admin-ui";
+import {
+  getAllContent,
+  getContentStats,
+} from "~/server/content/admin-queries";
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  const [stats, content] = await Promise.all([
+    getContentStats(),
+    getAllContent(),
+  ]);
+
+  const adminStats = [
+    {
+      label: "published",
+      value: String(stats.published),
+      detail: "public notes",
+      Icon: CheckCircle2Icon,
+    },
+    {
+      label: "drafts",
+      value: String(stats.draft),
+      detail: "needs review",
+      Icon: FileTextIcon,
+    },
+    {
+      label: "archived",
+      value: String(stats.archived),
+      detail: "hidden notes",
+      Icon: ArchiveIcon,
+    },
+  ];
+
   return (
     <AdminShell
       title="dashboard"
@@ -35,10 +71,10 @@ export default function AdminPage() {
           description="latest working set across all content types"
         >
           <div className="grid gap-3">
-            {notes.slice(0, 5).map((note) => (
+            {content.slice(0, 5).map((note) => (
               <Link
-                key={note.slug}
-                href={`/admin/content/${note.slug}/edit`}
+                key={note.id}
+                href={`/admin/content/${note.id}/edit`}
                 className="border-border/60 bg-card/35 hover:border-primary/50 flex items-center justify-between gap-4 border p-3 transition-colors"
               >
                 <span className="grid gap-1">

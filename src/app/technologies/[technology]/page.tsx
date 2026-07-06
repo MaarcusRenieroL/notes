@@ -1,6 +1,6 @@
 import { IndexPage } from "~/components/pages/public/index-page";
 import { NotFoundPanel } from "~/components/pages/public/not-found-panel";
-import { getCollection, getNotesByGroup } from "~/libs/content";
+import { getCollection, getNotesByGroup } from "~/server/content/queries";
 
 type TechnologyPageProps = {
   params: Promise<{ technology: string }>;
@@ -8,7 +8,7 @@ type TechnologyPageProps = {
 
 export default async function TechnologyPage({ params }: TechnologyPageProps) {
   const { technology } = await params;
-  const collection = getCollection(technology);
+  const collection = await getCollection(technology);
 
   if (!collection) {
     return (
@@ -25,7 +25,7 @@ export default async function TechnologyPage({ params }: TechnologyPageProps) {
       description={collection.description}
       eyebrow="technology shelf"
       index="01"
-      notes={getNotesByGroup(collection.slug)}
+      notes={await getNotesByGroup(collection.slug)}
       filters={collection.tags}
     />
   );

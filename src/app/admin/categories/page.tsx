@@ -3,9 +3,11 @@ import { AdminCard } from "~/components/pages/admin/admin-card";
 import { AdminShell } from "~/components/pages/admin/admin-shell";
 import { AdminTable } from "~/components/pages/admin/admin-table";
 import { Button } from "~/components/ui/button";
-import { categoryRows } from "~/libs/admin-ui";
+import { getCategoriesList } from "~/server/content/admin-queries";
 
-export default function AdminCategoriesPage() {
+export default async function AdminCategoriesPage() {
+  const categoryRows = await getCategoriesList();
+
   return (
     <AdminShell
       title="categories"

@@ -3,9 +3,17 @@ import { AdminCard } from "~/components/pages/admin/admin-card";
 import { AdminShell } from "~/components/pages/admin/admin-shell";
 import { AdminTable } from "~/components/pages/admin/admin-table";
 import { Button } from "~/components/ui/button";
-import { mediaRows } from "~/libs/admin-ui";
+import { getMediaList } from "~/server/content/admin-queries";
 
-export default function AdminMediaPage() {
+function formatSize(bytes: number): string {
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  if (bytes >= 1_000) return `${Math.round(bytes / 1_000)} KB`;
+  return `${bytes} B`;
+}
+
+export default async function AdminMediaPage() {
+  const mediaRows = await getMediaList();
+
   return (
     <AdminShell
       title="media"
@@ -21,8 +29,8 @@ export default function AdminMediaPage() {
         columns={["file", "type", "size", "provider"]}
         rows={mediaRows.map((row) => [
           row.fileName,
-          row.type,
-          row.size,
+          row.mimeType,
+          formatSize(row.size),
           row.provider,
         ])}
       />

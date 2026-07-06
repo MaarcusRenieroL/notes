@@ -1,6 +1,6 @@
 import { IndexPage } from "~/components/pages/public/index-page";
 import { NotFoundPanel } from "~/components/pages/public/not-found-panel";
-import { getCollection, getNotesByGroup } from "~/libs/content";
+import { getCollection, getNotesByGroup } from "~/server/content/queries";
 
 type DsaTopicPageProps = {
   params: Promise<{ topic: string }>;
@@ -8,7 +8,7 @@ type DsaTopicPageProps = {
 
 export default async function DsaTopicPage({ params }: DsaTopicPageProps) {
   const { topic } = await params;
-  const collection = getCollection(topic);
+  const collection = await getCollection(topic);
 
   if (!collection) {
     return (
@@ -25,7 +25,7 @@ export default async function DsaTopicPage({ params }: DsaTopicPageProps) {
       description={collection.description}
       eyebrow="dsa topic"
       index="02"
-      notes={getNotesByGroup(collection.slug)}
+      notes={await getNotesByGroup(collection.slug)}
       filters={collection.tags}
     />
   );

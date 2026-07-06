@@ -4,9 +4,11 @@ import { AdminShell } from "~/components/pages/admin/admin-shell";
 import { AdminTable } from "~/components/pages/admin/admin-table";
 import { MetaChip } from "~/components/pages/public/meta-chip";
 import { Button } from "~/components/ui/button";
-import { notes } from "~/libs/content";
+import { getAllContent } from "~/server/content/admin-queries";
 
-export default function AdminContentPage() {
+export default async function AdminContentPage() {
+  const notes = await getAllContent();
+
   return (
     <AdminShell
       title="content"
@@ -28,11 +30,11 @@ export default function AdminContentPage() {
           </span>,
           note.type,
           <MetaChip key="status">{note.status}</MetaChip>,
-          note.difficulty,
+          note.difficulty ?? "—",
           note.updatedAt,
           <Link
             key="action"
-            href={`/admin/content/${note.slug}/edit`}
+            href={`/admin/content/${note.id}/edit`}
             className="text-primary inline-flex items-center gap-2 text-sm font-medium"
           >
             <Edit3Icon className="h-4 w-4" />

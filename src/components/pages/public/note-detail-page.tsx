@@ -6,27 +6,36 @@ import {
   CalendarIcon,
   Clock3Icon,
 } from "lucide-react";
-import { type Note, getRelatedNotes, typeLabels } from "~/libs/content";
+import { type NoteDetail, typeLabels } from "~/libs/content";
+import { renderMarkdown } from "~/libs/markdown";
 import { Breadcrumbs } from "./breadcrumbs";
 import { MetaChip } from "./meta-chip";
 import { NoteCard } from "./note-card";
+import { NoteContent } from "./note-content";
 
 type NoteDetailPageProps = {
-  note: Note;
+  note: NoteDetail;
   parentHref: string;
   parentLabel: string;
 };
+
+const PUBLIC_PREFIXES = [
+  "/technologies",
+  "/dsa",
+  "/problems",
+  "/roadmaps",
+  "/cheatsheets",
+];
 
 export const NoteDetailPage: FC<NoteDetailPageProps> = ({
   note,
   parentHref,
   parentLabel,
 }) => {
-  const relatedNotes = getRelatedNotes(note).filter((related) =>
-    ["/technologies", "/dsa", "/problems", "/roadmaps", "/cheatsheets"].some(
-      (prefix) => related.href.startsWith(prefix),
-    ),
+  const relatedNotes = note.relatedNotes.filter((related) =>
+    PUBLIC_PREFIXES.some((prefix) => related.href.startsWith(prefix)),
   );
+  const html = renderMarkdown(note.content);
 
   return (
     <main className="flex w-full flex-col gap-10">
@@ -89,65 +98,57 @@ export const NoteDetailPage: FC<NoteDetailPageProps> = ({
                     <span className="text-muted-foreground text-xs uppercase">
                       {label}
                     </span>
-                    <span className="text-sm font-medium">{value}</span>
+                    <span className="text-sm font-medium">
+                      {value ?? "—"}
+                    </span>
                   </div>
                 ))}
+                {note.problem.problemUrl ? (
+                  <Link
+                    href={note.problem.problemUrl}
+                    className="text-primary text-sm font-medium sm:col-span-2"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    open original problem
+                  </Link>
+                ) : null}
               </section>
             )}
 
-            {note.sections.map((section) => (
-              <section
-                key={section.id}
-                id={section.id}
-                className="border-border/65 bg-background/65 scroll-mt-28 border p-5 sm:p-7"
-              >
-                <h2 className="text-2xl font-semibold tracking-tight">
-                  {section.title}
-                </h2>
-                <p className="text-muted-foreground mt-4 text-sm leading-8">
-                  {section.body}
-                </p>
-              </section>
-            ))}
-
-            {note.code && (
-              <section className="border-border/65 bg-background/65 border p-5 sm:p-7">
-                <div className="mb-4 flex items-center justify-between gap-4">
-                  <h2 className="text-2xl font-semibold tracking-tight">
-                    code notes
-                  </h2>
-                  <MetaChip>copy UI pending</MetaChip>
-                </div>
-                <pre className="border-border/60 bg-card/50 overflow-x-auto border p-4 text-sm leading-7">
-                  <code>{note.code}</code>
-                </pre>
-              </section>
-            )}
+            <section className="border-border/65 bg-background/65 border p-5 sm:p-7">
+              <NoteContent html={html} />
+            </section>
           </div>
         </div>
 
         <aside className="grid h-fit gap-4 lg:sticky lg:top-28">
-          <div className="border-border/65 bg-card/40 grid gap-3 border p-4">
-            <h2 className="text-sm font-semibold">on this page</h2>
-            {note.sections.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="text-muted-foreground hover:text-primary text-xs transition-colors"
-              >
-                {section.title}
-              </a>
-            ))}
-          </div>
-
-          <div className="border-border/65 bg-card/40 grid gap-2 border p-4">
-            <h2 className="text-sm font-semibold">tags</h2>
-            <div className="flex flex-wrap gap-2">
-              {note.tags.map((tag) => (
-                <MetaChip key={tag}>{tag}</MetaChip>
+          {note.toc.length > 0 && (
+            <div className="border-border/65 bg-card/40 grid gap-3 border p-4">
+              <h2 className="text-sm font-semibold">on this page</h2>
+              {note.toc.map((heading) => (
+                <a
+                  key={heading.id}
+                  href={`#${heading.id}`}
+                  className="text-muted-foreground hover:text-primary text-xs transition-colors"
+                  style={{ paddingLeft: (heading.depth - 2) * 12 }}
+                >
+                  {heading.title}
+                </a>
               ))}
             </div>
-          </div>
+          )}
+
+          {note.tags.length > 0 && (
+            <div className="border-border/65 bg-card/40 grid gap-2 border p-4">
+              <h2 className="text-sm font-semibold">tags</h2>
+              <div className="flex flex-wrap gap-2">
+                {note.tags.map((tag) => (
+                  <MetaChip key={tag}>{tag}</MetaChip>
+                ))}
+              </div>
+            </div>
+          )}
         </aside>
       </article>
 

@@ -3,7 +3,7 @@ import { FilterIcon, SearchIcon } from "lucide-react";
 import { MetaChip } from "~/components/pages/public/meta-chip";
 import { NoteCard } from "~/components/pages/public/note-card";
 import { PageHero } from "~/components/pages/public/page-hero";
-import { getPublishedNotes } from "~/libs/content";
+import { getPublishedNotes } from "~/server/content/queries";
 
 const filters = [
   "all",
@@ -16,13 +16,8 @@ const filters = [
   "intermediate",
 ];
 
-export default function SearchPage() {
-  const notes = getPublishedNotes().filter(
-    (note) =>
-      ["technology", "framework", "problem", "roadmap", "cheatsheet"].includes(
-        note.type,
-      ) || note.type === "dsa",
-  );
+export default async function SearchPage() {
+  const notes = await getPublishedNotes();
 
   return (
     <main className="flex w-full flex-col gap-12">
