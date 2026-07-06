@@ -1,0 +1,29 @@
+import { NoteDetailPage } from "~/components/pages/public/note-detail-page";
+import { NotFoundPanel } from "~/components/pages/public/not-found-panel";
+import { getNoteBySlug } from "~/libs/content";
+
+type CheatsheetPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
+  const { slug } = await params;
+  const note = getNoteBySlug(slug);
+
+  if (!note) {
+    return (
+      <NotFoundPanel
+        title="cheatsheet missing"
+        description="TODO(core): use content_type=cheatsheet and slug to fetch this page."
+      />
+    );
+  }
+
+  return (
+    <NoteDetailPage
+      note={note}
+      parentHref="/cheatsheets"
+      parentLabel="cheatsheets"
+    />
+  );
+}
