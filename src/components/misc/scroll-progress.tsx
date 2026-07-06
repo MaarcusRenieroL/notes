@@ -30,9 +30,9 @@ export const ScrollProgress: FC = () => {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-border/45">
+    <div className="bg-border/45 pointer-events-none fixed inset-x-0 top-0 z-50 h-px">
       <div
-        className="h-full bg-primary transition-[width] duration-150 ease-out"
+        className="bg-primary h-full transition-[width] duration-150 ease-out"
         style={{ width: `${progress * 100}%` }}
       />
     </div>

@@ -177,7 +177,7 @@ export function PageTransitionProvider({
           "w-full transition-all duration-700 ease-out",
           initialLoading || routeLoading
             ? "pointer-events-none opacity-0 blur-sm"
-            : "opacity-100 blur-0",
+            : "blur-0 opacity-100",
           isRevealing && "animate-page-reveal",
         )}
       >

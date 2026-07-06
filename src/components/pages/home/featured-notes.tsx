@@ -14,7 +14,7 @@ const recentNotes = [
     meta: "frameworks / rendering",
     summary:
       "server components, caching, route boundaries, and the small rules that keep pages predictable.",
-    href: "/frameworks/nextjs",
+    href: "/technologies/nextjs/nextjs-rendering-notes",
     Icon: Layers3Icon,
   },
   {
@@ -22,7 +22,7 @@ const recentNotes = [
     meta: "technologies / databases",
     summary:
       "indexes, relations, constraints, migrations, and query shapes worth remembering before building.",
-    href: "/technologies/databases",
+    href: "/cheatsheets/postgres-index-cheatsheet",
     Icon: DatabaseIcon,
   },
   {
@@ -30,7 +30,7 @@ const recentNotes = [
     meta: "cheatsheets / tooling",
     summary:
       "clean ways to inspect history, recover work, split branches, and avoid destructive defaults.",
-    href: "/cheatsheets/git",
+    href: "/cheatsheets/git-rescue-commands",
     Icon: GitBranchIcon,
   },
 ] as const;

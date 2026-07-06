@@ -57,8 +57,8 @@ export const ThemeToggle: FC = () => {
         className={cn(
           "h-[1.2rem] w-[1.2rem] transition-all duration-300 ease-out",
           isDark
-            ? "rotate-90 scale-0 opacity-0"
-            : "rotate-0 scale-100 opacity-100",
+            ? "scale-0 rotate-90 opacity-0"
+            : "scale-100 rotate-0 opacity-100",
         )}
       />
 
@@ -66,8 +66,8 @@ export const ThemeToggle: FC = () => {
         className={cn(
           "absolute h-[1.2rem] w-[1.2rem] transition-all duration-300 ease-out",
           isDark
-            ? "rotate-0 scale-100 opacity-100"
-            : "-rotate-90 scale-0 opacity-0",
+            ? "scale-100 rotate-0 opacity-100"
+            : "scale-0 -rotate-90 opacity-0",
         )}
       />
 
