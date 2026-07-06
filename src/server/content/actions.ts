@@ -1,6 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { unlink } from "node:fs/promises";
+import path from "node:path";
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -12,6 +14,7 @@ import {
   categories,
   contentItems,
   contentTags,
+  media,
   problemMetadata,
   tags,
 } from "~/server/db/schema";
@@ -347,6 +350,29 @@ export async function deleteTag(id: string): Promise<ActionResult> {
   }
 
   await db.delete(tags).where(eq(tags.id, id));
+
+  refreshEverything();
+  return { ok: true, id };
+}
+
+// ---- Media actions --------------------------------------------------------
+
+export async function deleteMedia(id: string): Promise<ActionResult> {
+  if (!(await getAdmin())) {
+    return { ok: false, error: "Not authorized." };
+  }
+
+  const row = await db.query.media.findFirst({ where: eq(media.id, id) });
+  await db.delete(media).where(eq(media.id, id));
+
+  // Best-effort removal of the local file; ignore if it is already gone.
+  if (row?.provider === "local") {
+    try {
+      await unlink(path.join(process.cwd(), "public", row.url));
+    } catch {
+      // no-op
+    }
+  }
 
   refreshEverything();
   return { ok: true, id };
