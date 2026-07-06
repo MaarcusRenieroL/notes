@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { type SQL, and, desc, eq, ilike, or } from "drizzle-orm";
 
 import {
   type Collection,
@@ -201,6 +201,56 @@ export async function getCollections(): Promise<Collection[]> {
       } satisfies Collection;
     })
     .filter((collection): collection is Collection => collection !== null);
+}
+
+export type SearchParams = {
+  q?: string;
+  type?: ContentType;
+  difficulty?: Difficulty;
+  tag?: string;
+  category?: string;
+  platform?: string;
+};
+
+// Public search across published content. Title/summary/content/type/difficulty
+// are filtered in SQL; tag/category/platform are applied after mapping to avoid
+// join fan-out on the many-to-many tag relation.
+export async function searchContent(params: SearchParams): Promise<Note[]> {
+  const conditions: SQL[] = [eq(contentItems.status, "published")];
+  if (params.type) conditions.push(eq(contentItems.contentType, params.type));
+  if (params.difficulty) {
+    conditions.push(eq(contentItems.difficulty, params.difficulty));
+  }
+  if (params.q) {
+    const like = `%${params.q}%`;
+    const match = or(
+      ilike(contentItems.title, like),
+      ilike(contentItems.summary, like),
+      ilike(contentItems.content, like),
+    );
+    if (match) conditions.push(match);
+  }
+
+  const rows = await db.query.contentItems.findMany({
+    where: and(...conditions),
+    with: withTaxonomy,
+    orderBy: desc(contentItems.publishedAt),
+    limit: 50,
+  });
+
+  let notes = rows.map((row) => mapRowToNote(row as ContentRow));
+  if (params.tag) notes = notes.filter((note) => note.tags.includes(params.tag!));
+  if (params.category) {
+    notes = notes.filter((note) => note.groupSlug === params.category);
+  }
+  if (params.platform) {
+    const platform = params.platform.toLowerCase();
+    notes = notes.filter(
+      (note) => note.problem?.platform.toLowerCase() === platform,
+    );
+  }
+
+  return notes;
 }
 
 export async function getCollectionsByType(
