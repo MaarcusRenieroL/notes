@@ -11,7 +11,7 @@ import { SectionHeading } from "~/components/misc/section-heading";
 const recentNotes = [
   {
     title: "Next.js rendering notes",
-    meta: "frameworks / rendering",
+    meta: "technologies / rendering",
     summary:
       "server components, caching, route boundaries, and the small rules that keep pages predictable.",
     href: "/technologies/nextjs/nextjs-rendering-notes",

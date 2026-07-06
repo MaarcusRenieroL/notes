@@ -29,7 +29,7 @@ export default function AdminCategoriesPage() {
 
       <AdminCard
         title="taxonomy hint"
-        description="TODO(core): categories need parentId support so /technologies/[technology], /dsa/[topic], and /problems/[platform] resolve from one tree."
+        description="TODO(core): categories need parentId support so /technologies/[technology] and /problems/[platform] resolve from one tree."
         Icon={DraftingCompassIcon}
       />
     </AdminShell>

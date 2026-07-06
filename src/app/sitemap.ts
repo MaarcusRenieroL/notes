@@ -7,16 +7,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/technologies",
-    "/frameworks",
-    "/dsa",
     "/problems",
-    "/cheatsheets",
     "/roadmaps",
+    "/cheatsheets",
     "/search",
   ];
 
-  const collectionRoutes = collections.map((collection) => collection.href);
-  const noteRoutes = getPublishedNotes().map((note) => note.href);
+  const allowedPrefixes = [
+    "/technologies",
+    "/problems",
+    "/roadmaps",
+    "/cheatsheets",
+  ];
+  const collectionRoutes = collections
+    .map((collection) => collection.href)
+    .filter((href) =>
+      allowedPrefixes.some((prefix) => href.startsWith(prefix)),
+    );
+  const noteRoutes = getPublishedNotes()
+    .map((note) => note.href)
+    .filter((href) =>
+      allowedPrefixes.some((prefix) => href.startsWith(prefix)),
+    );
 
   return [...staticRoutes, ...collectionRoutes, ...noteRoutes].map((route) => ({
     url: `${baseUrl}${route}`,

@@ -4,7 +4,6 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   BracesIcon,
-  FolderKanbanIcon,
   PenIcon,
   SearchIcon,
   SparklesIcon,
@@ -12,26 +11,26 @@ import {
 import { ScrambleText } from "~/components/misc/scramble-text";
 
 const stats = [
-  { label: "study tracks", value: "04" },
-  { label: "public routes", value: "12" },
+  { label: "main routes", value: "05" },
+  { label: "admin areas", value: "07" },
   { label: "note types", value: "05" },
 ] as const;
 
 const focusItems = [
   {
     title: "technology notes",
-    description: "frameworks, backend systems, databases, tooling",
+    description: "frontend, backend, databases, tooling",
     Icon: BracesIcon,
   },
   {
-    title: "dsa guides",
-    description: "patterns, dry runs, complexity, topic maps",
-    Icon: FolderKanbanIcon,
-  },
-  {
-    title: "problem writeups",
+    title: "problem notes",
     description: "brute force, optimized paths, edge cases",
     Icon: BookOpenIcon,
+  },
+  {
+    title: "searchable references",
+    description: "roadmaps, cheatsheets, tags, filters",
+    Icon: SearchIcon,
   },
 ] as const;
 
@@ -54,8 +53,8 @@ export const Header: FC = () => {
               </h1>
 
               <p className="text-foreground/85 max-w-3xl text-sm leading-7 sm:text-base">
-                a compact developer library for technology notes, dsa guides,
-                problem explanations, cheatsheets, and roadmaps. built for fast
+                a compact developer library for technologies, problem
+                explanations, roadmaps, cheatsheets, and search. built for fast
                 lookup while learning, building, and revising.
               </p>
             </div>
@@ -79,7 +78,7 @@ export const Header: FC = () => {
             </Link>
 
             <Link
-              href="/admin/note"
+              href="/admin/content/new"
               className="border-border/60 bg-background/55 text-muted-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-foreground inline-flex h-11 items-center justify-center gap-2 border px-4 text-sm font-medium transition-colors"
             >
               <PenIcon className="h-4 w-4" />

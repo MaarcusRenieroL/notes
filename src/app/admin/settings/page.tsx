@@ -24,7 +24,7 @@ export default function AdminSettingsPage() {
             <input className={inputClass} defaultValue="notes.maarcus.dev" />
             <textarea
               className={`${inputClass} min-h-28 py-3 leading-7`}
-              defaultValue="personal notes, frameworks, roadmaps, and technical references by maarcus reniero l."
+              defaultValue="technologies, problems, roadmaps, cheatsheets, and searchable technical references by maarcus reniero l."
             />
           </div>
         </AdminCard>

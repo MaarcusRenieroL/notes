@@ -22,7 +22,11 @@ export const NoteDetailPage: FC<NoteDetailPageProps> = ({
   parentHref,
   parentLabel,
 }) => {
-  const relatedNotes = getRelatedNotes(note);
+  const relatedNotes = getRelatedNotes(note).filter((related) =>
+    ["/technologies", "/problems", "/roadmaps", "/cheatsheets"].some((prefix) =>
+      related.href.startsWith(prefix),
+    ),
+  );
 
   return (
     <main className="flex w-full flex-col gap-10">

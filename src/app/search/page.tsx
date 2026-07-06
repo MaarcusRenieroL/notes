@@ -8,15 +8,19 @@ import { getPublishedNotes } from "~/libs/content";
 const filters = [
   "all",
   "technology",
-  "dsa",
   "problem",
+  "roadmap",
   "cheatsheet",
   "beginner",
   "intermediate",
 ];
 
 export default function SearchPage() {
-  const notes = getPublishedNotes();
+  const notes = getPublishedNotes().filter((note) =>
+    ["technology", "framework", "problem", "roadmap", "cheatsheet"].includes(
+      note.type,
+    ),
+  );
 
   return (
     <main className="flex w-full flex-col gap-12">

@@ -4,12 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenIcon,
   CopyIcon,
-  HomeIcon,
-  LayersIcon,
   MailIcon,
   MapIcon,
   RouteIcon,
   SearchIcon,
+  type LucideIcon,
   WrenchIcon,
 } from "lucide-react";
 
@@ -19,20 +18,18 @@ import { cn } from "~/libs/utils";
 type NavLink = (typeof NAV_LINKS)[number];
 
 const iconByLink = {
-  home: HomeIcon,
   technologies: WrenchIcon,
-  frameworks: LayersIcon,
   problems: BookOpenIcon,
   cheatsheets: CopyIcon,
   roadmaps: MapIcon,
-} satisfies Record<NavLink, typeof HomeIcon>;
+  search: SearchIcon,
+} satisfies Record<NavLink, LucideIcon>;
 
 const pageActions = NAV_LINKS.map((link) => ({
   label: link,
   shortcut: link.slice(0, 1),
-  description:
-    link === "home" ? "return to the notes index" : `open ${link} notes`,
-  href: `/${link === "home" ? "" : link}`,
+  description: link === "search" ? "search the library" : `open ${link} notes`,
+  href: `/${link}`,
   icon: iconByLink[link] ?? RouteIcon,
 }));
 

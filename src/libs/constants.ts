@@ -1,8 +1,7 @@
 export const NAV_LINKS = [
-  "home",
   "technologies",
-  "frameworks",
   "problems",
-  "cheatsheets",
   "roadmaps",
+  "cheatsheets",
+  "search",
 ] as const;

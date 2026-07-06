@@ -12,7 +12,7 @@ export const Footer = () => {
       </div>
 
       <div className="border-border/60 bg-card/35 grid w-full grid-cols-2 gap-3 border p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-3">
-        {NAV_LINKS.slice(1).map((link) => (
+        {NAV_LINKS.map((link) => (
           <Link
             key={link}
             href={`/${link}`}

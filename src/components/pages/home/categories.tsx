@@ -1,10 +1,9 @@
 import {
-  BinaryIcon,
   BookMarkedIcon,
   Code2Icon,
   FileCode2Icon,
   MapIcon,
-  Rows3Icon,
+  SearchIcon,
 } from "lucide-react";
 import { FC } from "react";
 import { CategoryCard } from "~/components/misc/category-card";
@@ -20,14 +19,6 @@ const categories = [
     Icon: Code2Icon,
   },
   {
-    title: "frameworks",
-    content:
-      "opinionated notes on framework APIs, routing, state, rendering, patterns, and production gotchas.",
-    footerContent: "deep dives",
-    href: "/frameworks",
-    Icon: Rows3Icon,
-  },
-  {
     title: "problems",
     content:
       "leetcode and codechef explanations with brute force, optimized approaches, complexity, and edge-case notes.",
@@ -36,12 +27,12 @@ const categories = [
     Icon: FileCode2Icon,
   },
   {
-    title: "dsa",
+    title: "roadmaps",
     content:
-      "topic maps, pattern recognition, dry runs, data structure tradeoffs, and revision-friendly examples.",
-    footerContent: "practice",
-    href: "/dsa",
-    Icon: BinaryIcon,
+      "sequenced learning paths that connect topics, notes, projects, and problem sets into one route.",
+    footerContent: "paths",
+    href: "/roadmaps",
+    Icon: MapIcon,
   },
   {
     title: "cheatsheets",
@@ -52,12 +43,12 @@ const categories = [
     Icon: BookMarkedIcon,
   },
   {
-    title: "roadmaps",
+    title: "search",
     content:
-      "sequenced learning paths that connect topics, notes, projects, and problem sets into one route.",
-    footerContent: "paths",
-    href: "/roadmaps",
-    Icon: MapIcon,
+      "global lookup for titles, summaries, tags, difficulty, content type, and problem platform filters.",
+    footerContent: "lookup",
+    href: "/search",
+    Icon: SearchIcon,
   },
 ] as const;
 
@@ -66,7 +57,7 @@ export const Categories: FC = () => {
     <section className="flex w-full flex-col gap-10">
       <SectionHeading
         title="library map"
-        description="choose the route by intent: understand a concept, revise a command, follow a roadmap, or read through a solved problem."
+        description="choose the route by intent: understand a concept, solve a problem, follow a roadmap, revise a command, or search everything."
         index="01"
         eyebrow="browse"
       />
