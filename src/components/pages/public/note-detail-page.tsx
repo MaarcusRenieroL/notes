@@ -23,8 +23,8 @@ export const NoteDetailPage: FC<NoteDetailPageProps> = ({
   parentLabel,
 }) => {
   const relatedNotes = getRelatedNotes(note).filter((related) =>
-    ["/technologies", "/problems", "/roadmaps", "/cheatsheets"].some((prefix) =>
-      related.href.startsWith(prefix),
+    ["/technologies", "/dsa", "/problems", "/roadmaps", "/cheatsheets"].some(
+      (prefix) => related.href.startsWith(prefix),
     ),
   );
 

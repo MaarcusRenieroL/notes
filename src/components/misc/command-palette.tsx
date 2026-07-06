@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenIcon,
   CopyIcon,
+  GitBranchIcon,
   MailIcon,
   MapIcon,
   RouteIcon,
@@ -19,6 +20,7 @@ type NavLink = (typeof NAV_LINKS)[number];
 
 const iconByLink = {
   technologies: WrenchIcon,
+  dsa: GitBranchIcon,
   problems: BookOpenIcon,
   cheatsheets: CopyIcon,
   roadmaps: MapIcon,

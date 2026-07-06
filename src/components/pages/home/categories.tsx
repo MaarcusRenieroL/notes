@@ -1,4 +1,5 @@
 import {
+  BinaryIcon,
   BookMarkedIcon,
   Code2Icon,
   FileCode2Icon,
@@ -17,6 +18,14 @@ const categories = [
     footerContent: "core index",
     href: "/technologies",
     Icon: Code2Icon,
+  },
+  {
+    title: "dsa",
+    content:
+      "your own concept notes, pattern recognition guides, dry runs, complexity notes, and topic maps.",
+    footerContent: "notes",
+    href: "/dsa",
+    Icon: BinaryIcon,
   },
   {
     title: "problems",
@@ -57,7 +66,7 @@ export const Categories: FC = () => {
     <section className="flex w-full flex-col gap-10">
       <SectionHeading
         title="library map"
-        description="choose the route by intent: understand a concept, solve a problem, follow a roadmap, revise a command, or search everything."
+        description="choose the route by intent: learn a technology, study DSA, solve a problem, follow a roadmap, revise a command, or search everything."
         index="01"
         eyebrow="browse"
       />

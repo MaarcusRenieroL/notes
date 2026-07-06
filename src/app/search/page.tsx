@@ -8,6 +8,7 @@ import { getPublishedNotes } from "~/libs/content";
 const filters = [
   "all",
   "technology",
+  "dsa",
   "problem",
   "roadmap",
   "cheatsheet",
@@ -16,10 +17,11 @@ const filters = [
 ];
 
 export default function SearchPage() {
-  const notes = getPublishedNotes().filter((note) =>
-    ["technology", "framework", "problem", "roadmap", "cheatsheet"].includes(
-      note.type,
-    ),
+  const notes = getPublishedNotes().filter(
+    (note) =>
+      ["technology", "framework", "problem", "roadmap", "cheatsheet"].includes(
+        note.type,
+      ) || note.type === "dsa",
   );
 
   return (

@@ -41,3 +41,196 @@ Replace those exports with real queries/mutations gradually instead of rewriting
    - Generate per-page metadata from content rows.
    - Keep sitemap public-only.
    - Keep `/admin` disallowed in robots.
+
+## Pseudocode
+
+### Admin Guard
+
+```ts
+async function requireAdmin() {
+  const session = await auth.api.getSession(headers());
+
+  if (!session?.user) {
+    redirect("/login");
+  }
+
+  if (session.user.role !== "admin") {
+    notFound();
+  }
+
+  return session.user;
+}
+```
+
+### Public Note Lookup
+
+```ts
+async function getPublicNote(params) {
+  const note = await db.query.contentItems.findFirst({
+    where: and(
+      eq(contentItems.slug, params.slug),
+      eq(contentItems.status, "published"),
+    ),
+    with: {
+      category: true,
+      tags: true,
+      problemMetadata: true,
+      relatedContent: true,
+    },
+  });
+
+  if (!note) {
+    notFound();
+  }
+
+  return note;
+}
+```
+
+### Index Pages
+
+```ts
+async function getPublicIndex({ contentType, categorySlug, platform }) {
+  const filters = [
+    eq(contentItems.status, "published"),
+    contentType ? eq(contentItems.contentType, contentType) : undefined,
+    categorySlug ? eq(categories.slug, categorySlug) : undefined,
+    platform ? eq(problemMetadata.platform, platform) : undefined,
+  ].filter(Boolean);
+
+  return db
+    .select()
+    .from(contentItems)
+    .leftJoin(categories, eq(contentItems.categoryId, categories.id))
+    .leftJoin(problemMetadata, eq(problemMetadata.contentId, contentItems.id))
+    .where(and(...filters))
+    .orderBy(desc(contentItems.publishedAt));
+}
+```
+
+### Create Or Update Content
+
+```ts
+async function saveContent(input) {
+  await requireAdmin();
+
+  const parsed = contentSchema.parse(input);
+  const slug = parsed.slug || slugify(parsed.title);
+
+  return db.transaction(async (tx) => {
+    const content = await tx
+      .insert(contentItems)
+      .values({ ...parsed, slug })
+      .onConflictDoUpdate({
+        target: contentItems.id,
+        set: { ...parsed, slug, updatedAt: new Date() },
+      })
+      .returning();
+
+    await tx.delete(contentTags).where(eq(contentTags.contentId, content.id));
+
+    for (const tagId of parsed.tagIds) {
+      await tx.insert(contentTags).values({ contentId: content.id, tagId });
+    }
+
+    if (parsed.contentType === "problem") {
+      await upsertProblemMetadata(tx, content.id, parsed.problemMetadata);
+    }
+
+    return content;
+  });
+}
+```
+
+### Publish Content
+
+```ts
+async function publishContent(id) {
+  await requireAdmin();
+
+  const content = await getDraftById(id);
+  assert(content.title, "title required");
+  assert(content.slug, "slug required");
+  assert(content.summary, "summary required");
+  assert(content.content, "content required");
+  assert(content.categoryId, "category required");
+
+  await db
+    .update(contentItems)
+    .set({ status: "published", publishedAt: new Date() })
+    .where(eq(contentItems.id, id));
+}
+```
+
+### Search
+
+```ts
+async function searchContent(query) {
+  const parsed = searchParamsSchema.parse(query);
+
+  return db
+    .select()
+    .from(contentItems)
+    .leftJoin(categories, eq(contentItems.categoryId, categories.id))
+    .leftJoin(contentTags, eq(contentTags.contentId, contentItems.id))
+    .leftJoin(tags, eq(contentTags.tagId, tags.id))
+    .where(
+      and(
+        eq(contentItems.status, "published"),
+        parsed.type ? eq(contentItems.contentType, parsed.type) : undefined,
+        parsed.difficulty
+          ? eq(contentItems.difficulty, parsed.difficulty)
+          : undefined,
+        parsed.q
+          ? or(
+              ilike(contentItems.title, `%${parsed.q}%`),
+              ilike(contentItems.summary, `%${parsed.q}%`),
+              ilike(contentItems.content, `%${parsed.q}%`),
+            )
+          : undefined,
+      ),
+    )
+    .limit(50);
+}
+```
+
+### Markdown Rendering
+
+```ts
+function renderNote(content) {
+  const ast = parseMarkdown(content);
+  const headings = extractHeadings(ast);
+  const html = renderMarkdown(ast, {
+    codeBlocks: {
+      syntaxHighlight: true,
+      copyButton: true,
+    },
+    embeds: {
+      youtube: true,
+      images: true,
+    },
+  });
+
+  return { html, headings };
+}
+```
+
+### Media Upload
+
+```ts
+async function uploadMedia(file) {
+  await requireAdmin();
+  assertAllowedMime(file.type);
+  assertMaxSize(file.size, "5MB");
+
+  const uploaded = await storage.put(file);
+
+  return db.insert(media).values({
+    fileName: file.name,
+    url: uploaded.url,
+    provider: uploaded.provider,
+    mimeType: file.type,
+    size: file.size,
+  });
+}
+```

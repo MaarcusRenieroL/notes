@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   BracesIcon,
+  GitBranchIcon,
   PenIcon,
   SearchIcon,
   SparklesIcon,
@@ -11,7 +12,7 @@ import {
 import { ScrambleText } from "~/components/misc/scramble-text";
 
 const stats = [
-  { label: "main routes", value: "05" },
+  { label: "main routes", value: "06" },
   { label: "admin areas", value: "07" },
   { label: "note types", value: "05" },
 ] as const;
@@ -21,6 +22,11 @@ const focusItems = [
     title: "technology notes",
     description: "frontend, backend, databases, tooling",
     Icon: BracesIcon,
+  },
+  {
+    title: "dsa notes",
+    description: "patterns, dry runs, complexity, topic maps",
+    Icon: GitBranchIcon,
   },
   {
     title: "problem notes",
@@ -53,7 +59,7 @@ export const Header: FC = () => {
               </h1>
 
               <p className="text-foreground/85 max-w-3xl text-sm leading-7 sm:text-base">
-                a compact developer library for technologies, problem
+                a compact developer library for technologies, dsa notes, problem
                 explanations, roadmaps, cheatsheets, and search. built for fast
                 lookup while learning, building, and revising.
               </p>

@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/technologies",
+    "/dsa",
     "/problems",
     "/roadmaps",
     "/cheatsheets",
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const allowedPrefixes = [
     "/technologies",
+    "/dsa",
     "/problems",
     "/roadmaps",
     "/cheatsheets",

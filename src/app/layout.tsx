@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     template: "%s | notes.maarcus.dev",
   },
   description:
-    "technologies, problems, roadmaps, cheatsheets, and searchable technical references by maarcus reniero l.",
+    "technologies, DSA notes, problems, roadmaps, cheatsheets, and searchable technical references by maarcus reniero l.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
