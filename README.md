@@ -455,9 +455,9 @@ Fields:
 - [x] Setup clean folder structure
 - [x] Add PostgreSQL
 - [x] Add Drizzle ORM
-- [ ] Add Better Auth
+- [x] Add Better Auth
 - [ ] Add environment variable validation
-- [ ] Create base public layout
+- [x] Create base public layout
 - [ ] Create base admin layout
 
 ### Phase 2 — Database and Auth
