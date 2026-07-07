@@ -8,7 +8,7 @@ export default async function NewContentPage() {
   return (
     <AdminShell
       title="new content"
-      description="draft a note with metadata, taxonomy, markdown content, preview controls, and SEO fields."
+      description="draft a note with metadata, taxonomy, rich text content, and SEO fields."
     >
       <ContentForm mode="create" initial={null} categories={categories} />
     </AdminShell>

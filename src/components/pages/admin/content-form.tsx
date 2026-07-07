@@ -182,225 +182,232 @@ export const ContentForm: FC<ContentFormProps> = ({
   }
 
   return (
-    <div className="grid gap-6">
-      <section className="grid gap-4 lg:grid-cols-[1fr_18rem]">
-        <div className="border-border/65 bg-background/65 grid gap-4 border p-5">
-          <div className="grid gap-2">
-            <Label htmlFor="title">Title</Label>
-            <Input
-              id="title"
-              value={title}
-              onChange={(event) => onTitleChange(event.target.value)}
-              placeholder="note title"
-            />
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="summary">Summary</Label>
-            <Textarea
-              id="summary"
-              className="min-h-28 leading-7"
-              value={summary}
-              onChange={(event) => setSummary(event.target.value)}
-              placeholder="short public summary"
-            />
-          </div>
-
-          <div className="grid gap-2">
-            <Label>Editor</Label>
-            <RichTextEditor value={content} onChange={setContent} />
-          </div>
-
-          {contentType === "problem" && (
-            <div className="border-border/60 bg-card/40 grid gap-3 border p-4 sm:grid-cols-2">
-              <h2 className="text-sm font-semibold sm:col-span-2">
-                Problem metadata
-              </h2>
-              <Input
-                value={platform}
-                onChange={(event) => setPlatform(event.target.value)}
-                placeholder="platform (e.g. LeetCode)"
-              />
-              <Input
-                value={problemUrl}
-                onChange={(event) => setProblemUrl(event.target.value)}
-                placeholder="problem url"
-              />
-              <Input
-                value={pattern}
-                onChange={(event) => setPattern(event.target.value)}
-                placeholder="pattern"
-              />
-              <Input
-                value={timeComplexity}
-                onChange={(event) => setTimeComplexity(event.target.value)}
-                placeholder="time complexity"
-              />
-              <Input
-                value={spaceComplexity}
-                onChange={(event) => setSpaceComplexity(event.target.value)}
-                placeholder="space complexity"
-              />
-            </div>
+    <div className="grid gap-5">
+      {/* Actions bar */}
+      <div className="border-border/65 bg-card/45 flex flex-wrap items-center justify-between gap-3 border p-3">
+        <div className="flex items-center gap-3">
+          <span className="text-muted-foreground text-xs uppercase">
+            status
+          </span>
+          <Badge variant="secondary" className="capitalize">
+            {status}
+          </Badge>
+          {message && (
+            <span
+              className={
+                message.kind === "error"
+                  ? "text-destructive text-sm"
+                  : "text-primary text-sm"
+              }
+            >
+              {message.text}
+            </span>
           )}
         </div>
-
-        <aside className="grid h-fit gap-4">
-          <div className="border-border/65 bg-card/45 grid gap-3 border p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium uppercase">status</span>
-              <Badge variant="secondary" className="capitalize">
-                {status}
-              </Badge>
-            </div>
-            <Button
-              type="button"
-              onClick={handleSaveDraft}
-              disabled={pending}
-              className="gap-2"
-            >
-              <SaveIcon className="h-4 w-4" />
-              save
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handlePublish}
-              disabled={pending}
-              className="gap-2"
-            >
-              <SendIcon className="h-4 w-4" />
-              publish
-            </Button>
-            {mode === "edit" && (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleArchive}
-                  disabled={pending}
-                  className="gap-2"
-                >
-                  <ArchiveIcon className="h-4 w-4" />
-                  archive
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleDelete}
-                  disabled={pending}
-                  className="text-destructive gap-2"
-                >
-                  <Trash2Icon className="h-4 w-4" />
-                  delete
-                </Button>
-              </>
-            )}
-            {message && (
-              <p
-                className={
-                  message.kind === "error"
-                    ? "text-destructive text-sm"
-                    : "text-primary text-sm"
-                }
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            onClick={handleSaveDraft}
+            disabled={pending}
+            className="gap-2"
+          >
+            <SaveIcon className="h-4 w-4" />
+            save
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handlePublish}
+            disabled={pending}
+            className="gap-2"
+          >
+            <SendIcon className="h-4 w-4" />
+            publish
+          </Button>
+          {mode === "edit" && (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleArchive}
+                disabled={pending}
+                className="gap-2"
               >
-                {message.text}
-              </p>
-            )}
-          </div>
-
-          <div className="border-border/65 bg-card/45 grid gap-3 border p-4">
-            <div className="grid gap-2">
-              <Label htmlFor="slug">Slug</Label>
-              <Input
-                id="slug"
-                value={slug}
-                onChange={(event) => {
-                  setSlug(event.target.value);
-                  setSlugEdited(true);
-                }}
-                placeholder="auto-generated-slug"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>Type</Label>
-              <Select
-                value={contentType}
-                onValueChange={(value) =>
-                  setContentType(value as ContentType)
-                }
+                <ArchiveIcon className="h-4 w-4" />
+                archive
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDelete}
+                disabled={pending}
+                className="text-destructive gap-2"
               >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="technology">technology</SelectItem>
-                  <SelectItem value="dsa">dsa</SelectItem>
-                  <SelectItem value="problem">problem</SelectItem>
-                  <SelectItem value="cheatsheet">cheatsheet</SelectItem>
-                  <SelectItem value="roadmap">roadmap</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label>Difficulty</Label>
-              <Select
-                value={difficulty}
-                onValueChange={(value) => setDifficulty(value as Difficulty)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="beginner">beginner</SelectItem>
-                  <SelectItem value="intermediate">intermediate</SelectItem>
-                  <SelectItem value="advanced">advanced</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label>Category</Label>
-              <Select value={categoryId} onValueChange={setCategoryId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="— none —" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">— none —</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="tags">Tags</Label>
-              <Input
-                id="tags"
-                value={tagsValue}
-                onChange={(event) => setTagsValue(event.target.value)}
-                placeholder="react, nextjs, routing"
-              />
-            </div>
-          </div>
+                <Trash2Icon className="h-4 w-4" />
+                delete
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
 
-          <div className="border-border/65 bg-card/45 grid gap-3 border p-4">
-            <h2 className="text-sm font-semibold">SEO</h2>
+      {/* Metadata */}
+      <div className="border-border/65 bg-background/65 grid gap-4 border p-5">
+        <div className="grid gap-2">
+          <Label htmlFor="title">Title</Label>
+          <Input
+            id="title"
+            value={title}
+            onChange={(event) => onTitleChange(event.target.value)}
+            placeholder="note title"
+          />
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="summary">Summary</Label>
+          <Textarea
+            id="summary"
+            className="min-h-20 leading-7"
+            value={summary}
+            onChange={(event) => setSummary(event.target.value)}
+            placeholder="short public summary"
+          />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2">
+            <Label htmlFor="slug">Slug</Label>
             <Input
+              id="slug"
+              value={slug}
+              onChange={(event) => {
+                setSlug(event.target.value);
+                setSlugEdited(true);
+              }}
+              placeholder="auto-generated-slug"
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label>Type</Label>
+            <Select
+              value={contentType}
+              onValueChange={(value) => setContentType(value as ContentType)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="technology">technology</SelectItem>
+                <SelectItem value="dsa">dsa</SelectItem>
+                <SelectItem value="problem">problem</SelectItem>
+                <SelectItem value="cheatsheet">cheatsheet</SelectItem>
+                <SelectItem value="roadmap">roadmap</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2">
+            <Label>Difficulty</Label>
+            <Select
+              value={difficulty}
+              onValueChange={(value) => setDifficulty(value as Difficulty)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="beginner">beginner</SelectItem>
+                <SelectItem value="intermediate">intermediate</SelectItem>
+                <SelectItem value="advanced">advanced</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2">
+            <Label>Category</Label>
+            <Select value={categoryId} onValueChange={setCategoryId}>
+              <SelectTrigger>
+                <SelectValue placeholder="— none —" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">— none —</SelectItem>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2 sm:col-span-2 lg:col-span-2">
+            <Label htmlFor="tags">Tags</Label>
+            <Input
+              id="tags"
+              value={tagsValue}
+              onChange={(event) => setTagsValue(event.target.value)}
+              placeholder="react, nextjs, routing"
+            />
+          </div>
+        </div>
+
+        {contentType === "problem" && (
+          <div className="border-border/60 bg-card/40 grid gap-3 border p-4 sm:grid-cols-2 lg:grid-cols-3">
+            <h2 className="text-sm font-semibold sm:col-span-2 lg:col-span-3">
+              Problem metadata
+            </h2>
+            <Input
+              value={platform}
+              onChange={(event) => setPlatform(event.target.value)}
+              placeholder="platform (e.g. LeetCode)"
+            />
+            <Input
+              value={problemUrl}
+              onChange={(event) => setProblemUrl(event.target.value)}
+              placeholder="problem url"
+            />
+            <Input
+              value={pattern}
+              onChange={(event) => setPattern(event.target.value)}
+              placeholder="pattern"
+            />
+            <Input
+              value={timeComplexity}
+              onChange={(event) => setTimeComplexity(event.target.value)}
+              placeholder="time complexity"
+            />
+            <Input
+              value={spaceComplexity}
+              onChange={(event) => setSpaceComplexity(event.target.value)}
+              placeholder="space complexity"
+            />
+          </div>
+        )}
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <Label htmlFor="seo-title">SEO title</Label>
+            <Input
+              id="seo-title"
               value={seoTitle}
               onChange={(event) => setSeoTitle(event.target.value)}
               placeholder="seo title"
             />
-            <Textarea
-              className="min-h-24 leading-6"
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="seo-description">SEO description</Label>
+            <Input
+              id="seo-description"
               value={seoDescription}
               onChange={(event) => setSeoDescription(event.target.value)}
               placeholder="seo description"
             />
           </div>
-        </aside>
-      </section>
+        </div>
+      </div>
+
+      {/* Full-width editor */}
+      <div className="grid gap-2">
+        <Label>Editor</Label>
+        <RichTextEditor value={content} onChange={setContent} />
+      </div>
     </div>
   );
 };
