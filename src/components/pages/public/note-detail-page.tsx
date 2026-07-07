@@ -45,7 +45,7 @@ export const NoteDetailPage: FC<NoteDetailPageProps> = ({
           {
             label: note.group,
             href:
-              parentHref === "/cheatsheets"
+              parentHref === "/cheatsheets" || parentHref === "/roadmaps"
                 ? undefined
                 : `${parentHref}/${note.groupSlug}`,
           },

@@ -81,7 +81,7 @@ export function noteHref(
     case "cheatsheet":
       return `/cheatsheets/${slug}`;
     case "roadmap":
-      return `/roadmaps`;
+      return `/roadmaps/${slug}`;
   }
 }
 
