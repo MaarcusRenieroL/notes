@@ -20,11 +20,12 @@ import {
   type SeedNote,
 } from "./seed-content";
 
-// Credentials mirror the values shown on the local /auth/sign-in form.
+// Admin credentials come from env in production; the fallbacks mirror the
+// values shown on the local /auth/sign-in form.
 const ADMIN = {
-  email: "admin@notes.maarcus.dev",
-  password: "notes-admin-demo",
-  name: "Maarcus Reniero L",
+  email: process.env.ADMIN_EMAIL ?? "admin@notes.maarcus.dev",
+  password: process.env.ADMIN_PASSWORD ?? "notes-admin-demo",
+  name: process.env.ADMIN_NAME ?? "Maarcus Reniero L",
 };
 
 function noteToMarkdown(note: SeedNote): string {
@@ -185,9 +186,12 @@ async function seedContent() {
 }
 
 async function main() {
+  const adminOnly = process.argv.includes("--admin-only");
   console.log("Seeding notes.maarcus.dev ...");
   await seedAdmin();
-  await seedContent();
+  if (!adminOnly) {
+    await seedContent();
+  }
   console.log("Done.");
   process.exit(0);
 }
