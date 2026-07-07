@@ -1,51 +1,65 @@
-import { KeyRoundIcon, SaveIcon, SearchCheckIcon } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  KeyRoundIcon,
+  UserIcon,
+} from "lucide-react";
 import { AdminCard } from "~/components/pages/admin/admin-card";
 import { AdminShell } from "~/components/pages/admin/admin-shell";
-import { Button } from "~/components/ui/button";
+import { requireAdmin } from "~/server/auth/guard";
+import { getContentStats } from "~/server/content/admin-queries";
 
-const inputClass =
-  "border-border/65 bg-background/60 text-foreground placeholder:text-muted-foreground min-h-10 w-full border px-3 text-sm";
+export default async function AdminSettingsPage() {
+  const [user, stats] = await Promise.all([
+    requireAdmin(),
+    getContentStats(),
+  ]);
 
-export default function AdminSettingsPage() {
   return (
     <AdminShell
       title="settings"
-      description="site metadata, SEO defaults, admin security rules, and publishing preferences."
-      action={
-        <Button type="button" className="gap-2 rounded-none">
-          <SaveIcon className="h-4 w-4" />
-          save
-        </Button>
-      }
+      description="account, access model, and library status for this single-admin CMS."
     >
       <section className="grid gap-4 lg:grid-cols-2">
-        <AdminCard title="site metadata" Icon={SearchCheckIcon}>
-          <div className="grid gap-3">
-            <input className={inputClass} defaultValue="notes.maarcus.dev" />
-            <textarea
-              className={`${inputClass} min-h-28 py-3 leading-7`}
-              defaultValue="technologies, DSA notes, problems, roadmaps, cheatsheets, and searchable technical references by maarcus reniero l."
-            />
+        <AdminCard title="account" Icon={UserIcon}>
+          <dl className="grid gap-3 text-sm">
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-muted-foreground">name</dt>
+              <dd className="font-medium">{user.name}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-muted-foreground">email</dt>
+              <dd className="font-medium">{user.email}</dd>
+            </div>
+          </dl>
+        </AdminCard>
+
+        <AdminCard title="access model" Icon={KeyRoundIcon}>
+          <ul className="text-muted-foreground grid gap-2 text-sm leading-6">
+            <li>Single seeded admin — no public signup.</li>
+            <li>Every /admin route and mutation runs behind requireAdmin.</li>
+            <li>Public visitors stay anonymous; no accounts in v1.</li>
+          </ul>
+        </AdminCard>
+
+        <AdminCard title="library status" Icon={CheckCircle2Icon}>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            {[
+              ["published", stats.published],
+              ["drafts", stats.draft],
+              ["archived", stats.archived],
+            ].map(([label, value]) => (
+              <div key={label} className="border-border/60 border p-3">
+                <div className="text-primary text-2xl font-bold">{value}</div>
+                <div className="text-muted-foreground text-xs">{label}</div>
+              </div>
+            ))}
           </div>
         </AdminCard>
 
         <AdminCard
-          title="admin access"
-          description="TODO(core): protect routes with a single seeded admin account and disable public signup."
-          Icon={KeyRoundIcon}
-        >
-          <div className="grid gap-3">
-            <input className={inputClass} defaultValue="admin only" />
-            <input
-              className={inputClass}
-              defaultValue="public signup disabled"
-            />
-            <input
-              className={inputClass}
-              defaultValue="session required for mutations"
-            />
-          </div>
-        </AdminCard>
+          title="site metadata"
+          description="Global title and description are configured in the app layout and per-note SEO fields for v1."
+        />
       </section>
     </AdminShell>
   );
