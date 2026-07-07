@@ -9,6 +9,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
+import { RichTextEditor } from "~/components/editor/rich-text-editor";
 import { MetaChip } from "~/components/pages/public/meta-chip";
 import { type ContentType, type Difficulty, type Status } from "~/libs/content";
 import { slugify } from "~/libs/markdown";
@@ -207,15 +208,10 @@ export const ContentForm: FC<ContentFormProps> = ({
             />
           </label>
 
-          <label className="grid gap-2">
-            <span className="text-sm font-medium">editor (markdown)</span>
-            <textarea
-              className={`${inputClass} min-h-96 py-3 font-mono leading-7`}
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              placeholder="## Outline&#10;&#10;Write the note body in markdown."
-            />
-          </label>
+          <div className="grid gap-2">
+            <span className="text-sm font-medium">editor</span>
+            <RichTextEditor value={content} onChange={setContent} />
+          </div>
 
           {contentType === "problem" && (
             <div className="border-border/60 bg-card/40 grid gap-3 border p-4 sm:grid-cols-2">

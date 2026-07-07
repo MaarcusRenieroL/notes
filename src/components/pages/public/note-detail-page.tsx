@@ -7,7 +7,7 @@ import {
   Clock3Icon,
 } from "lucide-react";
 import { type NoteDetail, typeLabels } from "~/libs/content";
-import { renderMarkdown } from "~/libs/markdown";
+import { renderContent } from "~/server/content/render";
 import { Breadcrumbs } from "./breadcrumbs";
 import { MetaChip } from "./meta-chip";
 import { NoteCard } from "./note-card";
@@ -35,10 +35,10 @@ export const NoteDetailPage: FC<NoteDetailPageProps> = ({
   const relatedNotes = note.relatedNotes.filter((related) =>
     PUBLIC_PREFIXES.some((prefix) => related.href.startsWith(prefix)),
   );
-  const html = renderMarkdown(note.content);
+  const { html, headings } = renderContent(note.content);
 
   return (
-    <main className="flex w-full flex-col gap-10">
+    <main className="flex w-full flex-col gap-8">
       <Breadcrumbs
         items={[
           { label: parentLabel, href: parentHref },
@@ -53,82 +53,77 @@ export const NoteDetailPage: FC<NoteDetailPageProps> = ({
         ]}
       />
 
-      <article className="grid gap-8 lg:grid-cols-[1fr_14rem]">
-        <div className="grid gap-8">
-          <header className="border-border/65 bg-card/40 grid gap-5 border p-5 sm:p-7">
-            <div className="flex flex-wrap gap-2">
-              <MetaChip className="text-primary">
-                {typeLabels[note.type]}
-              </MetaChip>
-              <MetaChip>{note.difficulty}</MetaChip>
-              <MetaChip>{note.group}</MetaChip>
-            </div>
+      {/* Full-width header so the TOC below lines up with the body, not the title. */}
+      <header className="border-border/65 bg-card/40 grid gap-5 border p-5 sm:p-7">
+        <div className="flex flex-wrap gap-2">
+          <MetaChip className="text-primary">{typeLabels[note.type]}</MetaChip>
+          <MetaChip>{note.difficulty}</MetaChip>
+          <MetaChip>{note.group}</MetaChip>
+        </div>
 
-            <div className="grid gap-4">
-              <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
-                {note.title}
-              </h1>
-              <p className="text-muted-foreground max-w-3xl text-sm leading-7 sm:text-base">
-                {note.summary}
-              </p>
-            </div>
+        <div className="grid gap-4">
+          <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
+            {note.title}
+          </h1>
+          <p className="text-muted-foreground max-w-3xl text-sm leading-7 sm:text-base">
+            {note.summary}
+          </p>
+        </div>
 
-            <div className="text-muted-foreground flex flex-wrap gap-4 text-xs">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock3Icon className="h-3.5 w-3.5" />
-                {note.readTime}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarIcon className="h-3.5 w-3.5" />
-                updated {note.updatedAt}
-              </span>
-            </div>
-          </header>
+        <div className="text-muted-foreground flex flex-wrap gap-4 text-xs">
+          <span className="inline-flex items-center gap-1.5">
+            <Clock3Icon className="h-3.5 w-3.5" />
+            {note.readTime}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarIcon className="h-3.5 w-3.5" />
+            updated {note.updatedAt}
+          </span>
+        </div>
+      </header>
 
-          <div className="grid gap-5">
-            {note.problem && (
-              <section className="border-border/65 bg-background/65 grid gap-3 border p-5 sm:grid-cols-2">
-                {[
-                  ["platform", note.problem.platform],
-                  ["pattern", note.problem.pattern],
-                  ["time", note.problem.timeComplexity],
-                  ["space", note.problem.spaceComplexity],
-                ].map(([label, value]) => (
-                  <div key={label} className="grid gap-1">
-                    <span className="text-muted-foreground text-xs uppercase">
-                      {label}
-                    </span>
-                    <span className="text-sm font-medium">
-                      {value ?? "—"}
-                    </span>
-                  </div>
-                ))}
-                {note.problem.problemUrl ? (
-                  <Link
-                    href={note.problem.problemUrl}
-                    className="text-primary text-sm font-medium sm:col-span-2"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    open original problem
-                  </Link>
-                ) : null}
-              </section>
-            )}
-
-            <section className="border-border/65 bg-background/65 border p-5 sm:p-7">
-              <NoteContent html={html} />
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="grid min-w-0 gap-5">
+          {note.problem && (
+            <section className="border-border/65 bg-background/65 grid gap-3 border p-5 sm:grid-cols-2">
+              {[
+                ["platform", note.problem.platform],
+                ["pattern", note.problem.pattern],
+                ["time", note.problem.timeComplexity],
+                ["space", note.problem.spaceComplexity],
+              ].map(([label, value]) => (
+                <div key={label} className="grid gap-1">
+                  <span className="text-muted-foreground text-xs uppercase">
+                    {label}
+                  </span>
+                  <span className="text-sm font-medium">{value ?? "—"}</span>
+                </div>
+              ))}
+              {note.problem.problemUrl ? (
+                <Link
+                  href={note.problem.problemUrl}
+                  className="text-primary text-sm font-medium sm:col-span-2"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  open original problem
+                </Link>
+              ) : null}
             </section>
-          </div>
+          )}
+
+          <section className="border-border/65 bg-background/65 min-w-0 border p-5 sm:p-7">
+            <NoteContent html={html} />
+          </section>
         </div>
 
         <aside className="grid h-fit gap-4 lg:sticky lg:top-28">
-          {note.toc.length > 0 && (
+          {headings.length > 0 && (
             <div className="border-border/65 bg-card/40 grid gap-3 border p-4">
               <h2 className="text-sm font-semibold">on this page</h2>
-              {note.toc.map((heading) => (
+              {headings.map((heading, index) => (
                 <a
-                  key={heading.id}
+                  key={`${heading.id}-${index}`}
                   href={`#${heading.id}`}
                   className="text-muted-foreground hover:text-primary text-xs transition-colors"
                   style={{ paddingLeft: (heading.depth - 2) * 12 }}
@@ -150,7 +145,7 @@ export const NoteDetailPage: FC<NoteDetailPageProps> = ({
             </div>
           )}
         </aside>
-      </article>
+      </div>
 
       <nav className="border-border/65 bg-background/65 flex flex-col gap-3 border p-4 sm:flex-row sm:items-center sm:justify-between">
         <Link

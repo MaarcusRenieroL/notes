@@ -199,7 +199,9 @@ export function renderMarkdown(markdown: string): string {
   return out.join("\n");
 }
 
-export function readingTime(markdown: string): string {
-  const words = markdown.trim().split(/\s+/).filter(Boolean).length;
+export function readingTime(content: string): string {
+  // Works for markdown or HTML: strip tags before counting words.
+  const text = content.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/gi, " ");
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.round(words / 200))} min`;
 }

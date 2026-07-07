@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 
-import { readingTime } from "../../libs/markdown";
+import { readingTime, renderMarkdown } from "../../libs/markdown";
 import { db } from "./index";
 import {
   account,
@@ -119,7 +119,8 @@ async function seedContent() {
   for (const note of seedNotes) {
     const id = randomUUID();
     contentIdBySlug.set(note.slug, id);
-    const content = noteToMarkdown(note);
+    // Store rendered HTML so the Tiptap editor loads structured content.
+    const content = renderMarkdown(noteToMarkdown(note));
     const publishedAt =
       note.status === "published" ? new Date(note.updatedAt) : null;
 

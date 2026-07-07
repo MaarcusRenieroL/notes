@@ -390,6 +390,133 @@ html[data-theme-transition="bottom-left"]::view-transition-new(root) {
   background: color-mix(in oklab, var(--primary) 55%, transparent);
 }
 
+/* ---- Tiptap editor + rendered note content -------------------------------- */
+
+.tiptap {
+  min-height: 24rem;
+  padding: 1rem 1.25rem;
+}
+
+.tiptap:focus {
+  outline: none;
+}
+
+/* Placeholder shown on an empty editor. */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Callouts (shared by editor and public rendering). */
+[data-callout] {
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-left-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 8%, transparent);
+  padding: 0.85rem 1rem;
+  margin: 1rem 0;
+}
+[data-callout] > :first-child {
+  margin-top: 0;
+}
+[data-callout] > :last-child {
+  margin-bottom: 0;
+}
+[data-callout][data-variant="warning"] {
+  border-left-color: #d29922;
+  background: color-mix(in oklch, #d29922 10%, transparent);
+}
+[data-callout][data-variant="success"] {
+  border-left-color: #2ea043;
+  background: color-mix(in oklch, #2ea043 10%, transparent);
+}
+[data-callout][data-variant="danger"] {
+  border-left-color: var(--destructive);
+  background: color-mix(in oklch, var(--destructive) 10%, transparent);
+}
+
+/* Task lists. */
+ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+ul[data-type="taskList"] li > label {
+  margin-top: 0.15rem;
+  user-select: none;
+}
+ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+}
+ul[data-type="taskList"] li > div > p {
+  margin: 0;
+}
+
+/* Tables. */
+.tiptap table,
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+  overflow: hidden;
+}
+.tiptap :where(td, th),
+.prose :where(td, th) {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
+}
+.tiptap th,
+.prose th {
+  background: var(--card);
+  font-weight: 600;
+  text-align: left;
+}
+.tiptap .selectedCell,
+.tiptap .column-resize-handle {
+  position: relative;
+}
+.tiptap .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--primary) 18%, transparent);
+  pointer-events: none;
+}
+
+/* YouTube embeds. */
+[data-youtube-video] {
+  margin: 1rem 0;
+}
+[data-youtube-video] iframe,
+.prose iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 1px solid var(--border);
+}
+
+/* Highlight mark. */
+.tiptap mark,
+.prose mark {
+  background: color-mix(in oklch, var(--primary) 30%, transparent);
+  color: inherit;
+  padding: 0.05em 0.15em;
+}
+
+.tiptap img,
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
