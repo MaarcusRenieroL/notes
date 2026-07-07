@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpenIcon,
   CopyIcon,
+  CornerDownLeftIcon,
+  FileTextIcon,
   GitBranchIcon,
   MailIcon,
   MapIcon,
@@ -18,6 +20,21 @@ import { cn } from "~/libs/utils";
 
 type NavLink = (typeof NAV_LINKS)[number];
 
+type PaletteItem = {
+  label: string;
+  description: string;
+  href: string;
+  shortcut?: string;
+  icon: LucideIcon;
+};
+
+type NoteResult = {
+  title: string;
+  href: string;
+  type: string;
+  group: string;
+};
+
 const iconByLink = {
   technologies: WrenchIcon,
   dsa: GitBranchIcon,
@@ -27,7 +44,7 @@ const iconByLink = {
   search: SearchIcon,
 } satisfies Record<NavLink, LucideIcon>;
 
-const pageActions = NAV_LINKS.map((link) => ({
+const pageActions: PaletteItem[] = NAV_LINKS.map((link) => ({
   label: link,
   shortcut: link.slice(0, 1),
   description: link === "search" ? "search the library" : `open ${link} notes`,
@@ -35,7 +52,7 @@ const pageActions = NAV_LINKS.map((link) => ({
   icon: iconByLink[link] ?? RouteIcon,
 }));
 
-const actions = [
+const actions: PaletteItem[] = [
   ...pageActions,
   {
     label: "email",
@@ -57,20 +74,64 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
+  const [noteResults, setNoteResults] = useState<NoteResult[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const keyboardNav = useRef(false);
 
-  const filteredActions = useMemo(() => {
-    const value = query.trim().toLowerCase();
-
+  // Debounced note search against the public search endpoint.
+  useEffect(() => {
+    const value = query.trim();
     if (!value) {
-      return actions;
+      setNoteResults([]);
+      return;
     }
 
-    return actions.filter((action) =>
-      `${action.label} ${action.description}`.toLowerCase().includes(value),
-    );
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(value)}`, {
+        signal: controller.signal,
+      })
+        .then((response) => response.json())
+        .then((data: { results?: NoteResult[] }) => {
+          setNoteResults(data.results ?? []);
+        })
+        .catch(() => {
+          /* aborted or offline */
+        });
+    }, 150);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
   }, [query]);
+
+  const items = useMemo<PaletteItem[]>(() => {
+    const value = query.trim();
+    if (!value) return actions;
+
+    const noteItems: PaletteItem[] = noteResults.map((note) => ({
+      label: note.title,
+      description: `${note.type} · ${note.group}`,
+      href: note.href,
+      icon: FileTextIcon,
+    }));
+
+    const searchEverywhere: PaletteItem = {
+      label: `Search for "${value}"`,
+      description: "open full search results",
+      href: `/search?q=${encodeURIComponent(value)}`,
+      icon: CornerDownLeftIcon,
+    };
+
+    const navMatches = actions.filter((action) =>
+      `${action.label} ${action.description}`
+        .toLowerCase()
+        .includes(value.toLowerCase()),
+    );
+
+    return [...noteItems, searchEverywhere, ...navMatches];
+  }, [query, noteResults]);
 
   const runAction = useCallback((href: string) => {
     setOpen(false);
@@ -126,7 +187,7 @@ export function CommandPalette() {
         event.preventDefault();
         keyboardNav.current = true;
         setSelected((current) =>
-          Math.min(current + 1, Math.max(filteredActions.length - 1, 0)),
+          Math.min(current + 1, Math.max(items.length - 1, 0)),
         );
         return;
       }
@@ -138,9 +199,9 @@ export function CommandPalette() {
         return;
       }
 
-      if (event.key === "Enter" && filteredActions[selected]) {
+      if (event.key === "Enter" && items[selected]) {
         event.preventDefault();
-        runAction(filteredActions[selected].href);
+        runAction(items[selected].href);
       }
     };
 
@@ -149,16 +210,17 @@ export function CommandPalette() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [filteredActions, open, runAction, selected]);
+  }, [items, open, runAction, selected]);
 
   useEffect(() => {
     setSelected(0);
-  }, [query]);
+  }, [query, noteResults]);
 
   useEffect(() => {
     if (!open) {
       setQuery("");
       setSelected(0);
+      setNoteResults([]);
       keyboardNav.current = false;
     }
   }, [open]);
@@ -214,25 +276,25 @@ export function CommandPalette() {
                   autoFocus
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="search notes..."
+                  placeholder="search notes, topics, and pages..."
                   className="placeholder:text-muted-foreground h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
                 />
               </div>
             </div>
 
             <div ref={listRef} className="min-h-0 overflow-y-auto p-2">
-              {filteredActions.length > 0 ? (
-                filteredActions.map((action, index) => {
-                  const Icon = action.icon;
+              {items.length > 0 ? (
+                items.map((item, index) => {
+                  const Icon = item.icon;
                   const active = index === selected;
 
                   return (
                     <button
-                      key={`${action.label}-${action.href}`}
+                      key={`${item.label}-${item.href}`}
                       type="button"
                       data-active={active}
                       onMouseEnter={() => setSelected(index)}
-                      onClick={() => runAction(action.href)}
+                      onClick={() => runAction(item.href)}
                       className={cn(
                         "grid w-full grid-cols-[2.25rem_1fr_auto] items-center gap-3 border border-transparent px-3 py-2.5 text-left transition-colors",
                         active && "border-border/60 bg-card/55",
@@ -244,16 +306,20 @@ export function CommandPalette() {
 
                       <span className="min-w-0">
                         <span className="text-foreground block truncate text-sm font-medium">
-                          {action.label}
+                          {item.label}
                         </span>
                         <span className="text-muted-foreground block truncate text-xs">
-                          {action.description}
+                          {item.description}
                         </span>
                       </span>
 
-                      <span className="border-border/60 text-muted-foreground border px-2 py-1 text-[10px]">
-                        {action.shortcut}
-                      </span>
+                      {item.shortcut ? (
+                        <span className="border-border/60 text-muted-foreground border px-2 py-1 text-[10px]">
+                          {item.shortcut}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
                     </button>
                   );
                 })
