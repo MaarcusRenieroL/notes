@@ -2,6 +2,8 @@ import Link from "next/link";
 import { SearchIcon } from "lucide-react";
 import { NoteCard } from "~/components/pages/public/note-card";
 import { PageHero } from "~/components/pages/public/page-hero";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 import {
   type ContentType,
   type Difficulty,
@@ -71,18 +73,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         eyebrow="global lookup"
         index="07"
       >
-        <form
-          action="/search"
-          method="get"
-          className="border-border/60 bg-background/55 flex min-h-12 items-center gap-3 border px-4"
-        >
-          <SearchIcon className="text-muted-foreground h-4 w-4 shrink-0" />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="search the library..."
-            className="text-foreground placeholder:text-muted-foreground h-11 w-full bg-transparent text-sm outline-none"
-          />
+        <form action="/search" method="get" className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+            <Input
+              name="q"
+              defaultValue={q}
+              placeholder="search the library..."
+              className="h-11 pl-9"
+            />
+          </div>
           {type ? <input type="hidden" name="type" value={type} /> : null}
           {difficulty ? (
             <input type="hidden" name="difficulty" value={difficulty} />
@@ -91,12 +91,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           {platform ? (
             <input type="hidden" name="platform" value={platform} />
           ) : null}
-          <button
-            type="submit"
-            className="text-primary text-sm font-medium"
-          >
+          <Button type="submit" className="h-11">
             search
-          </button>
+          </Button>
         </form>
 
         <div className="flex flex-wrap gap-2">

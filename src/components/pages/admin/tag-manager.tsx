@@ -4,6 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { deleteTag, saveTag } from "~/server/content/actions";
 
 type TagRow = {
@@ -12,9 +21,6 @@ type TagRow = {
   slug: string;
   items: number;
 };
-
-const inputClass =
-  "border-border/65 bg-background/60 text-foreground placeholder:text-muted-foreground min-h-10 w-full border px-3 text-sm";
 
 export function TagManager({ tags }: { tags: TagRow[] }) {
   const router = useRouter();
@@ -47,23 +53,23 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
   return (
     <div className="grid gap-4">
       <div className="border-border/65 bg-card/45 flex flex-wrap items-center gap-3 border p-4">
-        <input
-          className={`${inputClass} sm:w-56`}
+        <Input
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="tag name"
+          className="sm:w-56"
         />
-        <input
-          className={`${inputClass} sm:w-56`}
+        <Input
           value={slug}
           onChange={(event) => setSlug(event.target.value)}
           placeholder="slug (optional)"
+          className="sm:w-56"
         />
         <Button
           type="button"
           onClick={handleCreate}
           disabled={pending || !name.trim()}
-          className="gap-2 rounded-none"
+          className="gap-2"
         >
           <PlusIcon className="h-4 w-4" />
           add tag
@@ -72,46 +78,38 @@ export function TagManager({ tags }: { tags: TagRow[] }) {
       </div>
 
       <div className="border-border/65 overflow-x-auto border">
-        <table className="w-full min-w-[480px] border-collapse text-left text-sm">
-          <thead className="bg-card/50 text-muted-foreground">
-            <tr>
-              {["name", "slug", "items", ""].map((column) => (
-                <th
-                  key={column}
-                  className="border-border/65 border-b px-4 py-3 font-medium"
-                >
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>name</TableHead>
+              <TableHead>slug</TableHead>
+              <TableHead>items</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {tags.map((tag) => (
-              <tr key={tag.id} className="bg-background/45">
-                <td className="border-border/45 border-b px-4 py-3 font-medium">
-                  {tag.name}
-                </td>
-                <td className="border-border/45 border-b px-4 py-3">
-                  {tag.slug}
-                </td>
-                <td className="border-border/45 border-b px-4 py-3">
-                  {tag.items}
-                </td>
-                <td className="border-border/45 border-b px-4 py-3">
-                  <button
+              <TableRow key={tag.id}>
+                <TableCell className="font-medium">{tag.name}</TableCell>
+                <TableCell>{tag.slug}</TableCell>
+                <TableCell>{tag.items}</TableCell>
+                <TableCell>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleDelete(tag.id)}
                     disabled={pending}
-                    className="text-muted-foreground hover:text-destructive inline-flex items-center gap-1.5 text-sm transition-colors"
+                    className="text-muted-foreground hover:text-destructive gap-1.5"
                   >
                     <Trash2Icon className="h-4 w-4" />
                     delete
-                  </button>
-                </td>
-              </tr>
+                  </Button>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

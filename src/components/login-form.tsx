@@ -4,6 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { LockKeyholeIcon } from "lucide-react";
 
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { authClient } from "~/server/auth/client";
 
 export const seededAdminCredentials = {
@@ -60,34 +63,31 @@ export function LoginForm() {
       </div>
 
       <form className="mt-5 grid gap-3" onSubmit={handleSubmit}>
-        <label className="grid gap-1">
-          <span className="text-muted-foreground font-mono text-[11px] uppercase">
+        <div className="grid gap-1.5">
+          <Label htmlFor="email" className="text-[11px] uppercase">
             email
-          </span>
-          <input
+          </Label>
+          <Input
+            id="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="border-border/70 bg-background/60 focus:border-primary/60 h-10 border px-3 text-sm outline-none"
           />
-        </label>
-        <label className="grid gap-1">
-          <span className="text-muted-foreground font-mono text-[11px] uppercase">
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="password" className="text-[11px] uppercase">
             password
-          </span>
-          <input
+          </Label>
+          <Input
+            id="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             type="password"
-            className="border-border/70 bg-background/60 focus:border-primary/60 h-10 border px-3 text-sm outline-none"
           />
-        </label>
+        </div>
         {error ? <p className="text-destructive text-sm">{error}</p> : null}
-        <button
-          disabled={isSubmitting}
-          className="border-primary/50 bg-primary text-primary-foreground hover:bg-primary/90 mt-2 h-10 border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="submit" disabled={isSubmitting} className="mt-2 w-full">
           {isSubmitting ? "signing in..." : "continue"}
-        </button>
+        </Button>
       </form>
     </section>
   );

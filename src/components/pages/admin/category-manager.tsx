@@ -4,6 +4,22 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { deleteCategory, saveCategory } from "~/server/content/actions";
 
 type CategoryRow = {
@@ -14,9 +30,6 @@ type CategoryRow = {
   items: number;
 };
 
-const inputClass =
-  "border-border/65 bg-background/60 text-foreground placeholder:text-muted-foreground min-h-10 w-full border px-3 text-sm";
-
 export function CategoryManager({
   categories,
 }: {
@@ -26,7 +39,7 @@ export function CategoryManager({
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [parentId, setParentId] = useState("");
+  const [parentId, setParentId] = useState("none");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
 
@@ -37,7 +50,7 @@ export function CategoryManager({
         name,
         slug,
         description,
-        parentId: parentId || null,
+        parentId: parentId === "none" ? null : parentId,
       });
       if (!result.ok) {
         setError(result.error);
@@ -45,7 +58,7 @@ export function CategoryManager({
       }
       setName("");
       setSlug("");
-      setParentId("");
+      setParentId("none");
       setDescription("");
       router.refresh();
     });
@@ -61,32 +74,30 @@ export function CategoryManager({
   return (
     <div className="grid gap-4">
       <div className="border-border/65 bg-card/45 grid gap-3 border p-4 sm:grid-cols-2">
-        <input
-          className={inputClass}
+        <Input
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="name (e.g. React)"
         />
-        <input
-          className={inputClass}
+        <Input
           value={slug}
           onChange={(event) => setSlug(event.target.value)}
           placeholder="slug (optional)"
         />
-        <select
-          className={inputClass}
-          value={parentId}
-          onChange={(event) => setParentId(event.target.value)}
-        >
-          <option value="">— no parent —</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-        <input
-          className={inputClass}
+        <Select value={parentId} onValueChange={setParentId}>
+          <SelectTrigger>
+            <SelectValue placeholder="— no parent —" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">— no parent —</SelectItem>
+            {categories.map((category) => (
+              <SelectItem key={category.id} value={category.id}>
+                {category.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Input
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="description"
@@ -96,7 +107,7 @@ export function CategoryManager({
             type="button"
             onClick={handleCreate}
             disabled={pending || !name.trim()}
-            className="gap-2 rounded-none"
+            className="gap-2"
           >
             <PlusIcon className="h-4 w-4" />
             add category
@@ -106,49 +117,40 @@ export function CategoryManager({
       </div>
 
       <div className="border-border/65 overflow-x-auto border">
-        <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-          <thead className="bg-card/50 text-muted-foreground">
-            <tr>
-              {["name", "slug", "parent", "items", ""].map((column) => (
-                <th
-                  key={column}
-                  className="border-border/65 border-b px-4 py-3 font-medium"
-                >
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>name</TableHead>
+              <TableHead>slug</TableHead>
+              <TableHead>parent</TableHead>
+              <TableHead>items</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {categories.map((category) => (
-              <tr key={category.id} className="bg-background/45">
-                <td className="border-border/45 border-b px-4 py-3 font-medium">
-                  {category.name}
-                </td>
-                <td className="border-border/45 border-b px-4 py-3">
-                  {category.slug}
-                </td>
-                <td className="border-border/45 border-b px-4 py-3">
-                  {category.parent}
-                </td>
-                <td className="border-border/45 border-b px-4 py-3">
-                  {category.items}
-                </td>
-                <td className="border-border/45 border-b px-4 py-3">
-                  <button
+              <TableRow key={category.id}>
+                <TableCell className="font-medium">{category.name}</TableCell>
+                <TableCell>{category.slug}</TableCell>
+                <TableCell>{category.parent}</TableCell>
+                <TableCell>{category.items}</TableCell>
+                <TableCell>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleDelete(category.id)}
                     disabled={pending}
-                    className="text-muted-foreground hover:text-destructive inline-flex items-center gap-1.5 text-sm transition-colors"
+                    className="text-muted-foreground hover:text-destructive gap-1.5"
                   >
                     <Trash2Icon className="h-4 w-4" />
                     delete
-                  </button>
-                </td>
-              </tr>
+                  </Button>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

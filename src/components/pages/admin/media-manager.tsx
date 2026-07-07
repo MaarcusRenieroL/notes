@@ -1,9 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
-import { CopyIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { useState, useTransition } from "react";
+import { CopyIcon, Trash2Icon } from "lucide-react";
 import { Button } from "~/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+import { UploadButton } from "~/libs/uploadthing";
 import { deleteMedia } from "~/server/content/actions";
 
 type MediaRow = {
@@ -22,35 +31,9 @@ function formatSize(bytes: number): string {
 
 export function MediaManager({ media }: { media: MediaRow[] }) {
   const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
-
-  async function handleUpload(file: File) {
-    setError("");
-    setUploading(true);
-    try {
-      const body = new FormData();
-      body.set("file", file);
-      const response = await fetch("/api/media/upload", {
-        method: "POST",
-        body,
-      });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setError(data.error ?? "Upload failed.");
-        return;
-      }
-      router.refresh();
-    } catch {
-      setError("Upload failed.");
-    } finally {
-      setUploading(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  }
 
   function handleCopy(url: string) {
     void navigator.clipboard?.writeText(url);
@@ -67,94 +50,83 @@ export function MediaManager({ media }: { media: MediaRow[] }) {
 
   return (
     <div className="grid gap-4">
-      <div className="border-border/65 bg-card/45 flex flex-wrap items-center gap-3 border p-4">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,application/pdf"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void handleUpload(file);
+      <div className="border-border/65 bg-card/45 flex flex-wrap items-center gap-4 border p-4">
+        <UploadButton
+          endpoint="mediaUploader"
+          onClientUploadComplete={() => {
+            setError("");
+            router.refresh();
           }}
-          className="hidden"
+          onUploadError={(err: Error) => setError(err.message)}
+          appearance={{
+            button:
+              "bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-4 text-sm font-medium ut-uploading:cursor-not-allowed ut-uploading:opacity-70",
+            allowedContent: "text-muted-foreground text-xs",
+          }}
         />
-        <Button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={uploading}
-          className="gap-2 rounded-none"
-        >
-          <UploadIcon className="h-4 w-4" />
-          {uploading ? "uploading..." : "upload file"}
-        </Button>
         <span className="text-muted-foreground text-xs">
-          images or PDF, up to 5MB
+          images or PDF, up to 8MB — stored on UploadThing
         </span>
         {error && <p className="text-destructive w-full text-sm">{error}</p>}
       </div>
 
       <div className="border-border/65 overflow-x-auto border">
-        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-          <thead className="bg-card/50 text-muted-foreground">
-            <tr>
-              {["file", "type", "size", "url", ""].map((column) => (
-                <th
-                  key={column}
-                  className="border-border/65 border-b px-4 py-3 font-medium"
-                >
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>file</TableHead>
+              <TableHead>type</TableHead>
+              <TableHead>size</TableHead>
+              <TableHead>url</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {media.length === 0 ? (
-              <tr className="bg-background/45">
-                <td
+              <TableRow>
+                <TableCell
                   colSpan={5}
-                  className="text-muted-foreground border-border/45 border-b px-4 py-6 text-center"
+                  className="text-muted-foreground py-6 text-center"
                 >
                   No media uploaded yet.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : (
               media.map((item) => (
-                <tr key={item.id} className="bg-background/45">
-                  <td className="border-border/45 border-b px-4 py-3 font-medium">
-                    {item.fileName}
-                  </td>
-                  <td className="border-border/45 border-b px-4 py-3">
-                    {item.mimeType}
-                  </td>
-                  <td className="border-border/45 border-b px-4 py-3">
-                    {formatSize(item.size)}
-                  </td>
-                  <td className="border-border/45 border-b px-4 py-3">
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">{item.fileName}</TableCell>
+                  <TableCell>{item.mimeType}</TableCell>
+                  <TableCell>{formatSize(item.size)}</TableCell>
+                  <TableCell>
                     <button
                       type="button"
                       onClick={() => handleCopy(item.url)}
-                      className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 font-mono text-xs transition-colors"
+                      className="text-muted-foreground hover:text-primary inline-flex max-w-[16rem] items-center gap-1.5 truncate font-mono text-xs transition-colors"
                     >
-                      <CopyIcon className="h-3.5 w-3.5" />
-                      {copied === item.url ? "copied" : item.url}
+                      <CopyIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">
+                        {copied === item.url ? "copied" : item.url}
+                      </span>
                     </button>
-                  </td>
-                  <td className="border-border/45 border-b px-4 py-3">
-                    <button
+                  </TableCell>
+                  <TableCell>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleDelete(item.id)}
                       disabled={pending}
-                      className="text-muted-foreground hover:text-destructive inline-flex items-center gap-1.5 text-sm transition-colors"
+                      className="text-muted-foreground hover:text-destructive gap-1.5"
                     >
                       <Trash2Icon className="h-4 w-4" />
                       delete
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );
