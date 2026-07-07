@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { type FC } from "react";
 import { SearchIcon } from "lucide-react";
 import { type Collection, type Note } from "~/libs/content";
@@ -33,13 +34,13 @@ export const IndexPage: FC<IndexPageProps> = ({
         eyebrow={eyebrow}
         index={index}
       >
-        <div className="border-border/60 bg-background/55 flex items-center gap-3 border px-3 py-2">
-          <SearchIcon className="text-muted-foreground h-4 w-4 shrink-0" />
-          <span className="text-muted-foreground text-sm">
-            TODO(core): wire this visual filter/search surface to a real query
-            source.
-          </span>
-        </div>
+        <Link
+          href="/search"
+          className="border-border/60 bg-background/55 hover:border-primary/50 hover:text-foreground text-muted-foreground flex items-center gap-3 border px-3 py-2 text-sm transition-colors"
+        >
+          <SearchIcon className="h-4 w-4 shrink-0" />
+          search the full library
+        </Link>
 
         {filters.length > 0 && (
           <div className="flex flex-wrap gap-2">

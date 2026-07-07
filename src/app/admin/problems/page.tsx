@@ -40,7 +40,7 @@ export default async function AdminProblemsPage() {
 
       <AdminCard
         title="problem metadata hint"
-        description="TODO(core): keep problem_metadata one-to-one with content_items where contentType=problem and validate platform slugs before publish."
+        description="Problem metadata is saved from the content editor for notes with type = problem."
         Icon={LinkIcon}
       />
     </AdminShell>

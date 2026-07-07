@@ -24,7 +24,7 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
     return (
       <NotFoundPanel
         title="cheatsheet missing"
-        description="TODO(core): use content_type=cheatsheet and slug to fetch this page."
+        description="This cheatsheet may be unpublished or the link is out of date."
       />
     );
   }

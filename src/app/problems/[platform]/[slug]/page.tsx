@@ -26,7 +26,7 @@ export default async function ProblemNotePage({
     return (
       <NotFoundPanel
         title="problem missing"
-        description="TODO(core): load problem notes through problem_metadata so platform filters stay canonical."
+        description="This problem may be unpublished or the link is out of date."
       />
     );
   }

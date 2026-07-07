@@ -14,7 +14,7 @@ export default async function DsaTopicPage({ params }: DsaTopicPageProps) {
     return (
       <NotFoundPanel
         title="topic missing"
-        description="TODO(core): load DSA topics from categories and return a proper notFound() response."
+        description="No DSA topic matches this address."
       />
     );
   }

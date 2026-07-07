@@ -16,7 +16,7 @@ export default async function ProblemPlatformPage({
     return (
       <NotFoundPanel
         title="platform missing"
-        description="TODO(core): derive platforms from problem_metadata and redirect old platform slugs if needed."
+        description="No problem platform matches this address."
       />
     );
   }

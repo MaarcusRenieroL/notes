@@ -24,7 +24,7 @@ export default async function DsaNotePage({ params }: DsaNotePageProps) {
     return (
       <NotFoundPanel
         title="dsa note missing"
-        description="TODO(core): fetch by topic slug and note slug after the markdown renderer lands."
+        description="This note may be unpublished or the link is out of date."
       />
     );
   }

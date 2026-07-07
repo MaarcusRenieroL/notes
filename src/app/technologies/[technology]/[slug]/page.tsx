@@ -26,7 +26,7 @@ export default async function TechnologyNotePage({
     return (
       <NotFoundPanel
         title="note missing"
-        description="TODO(core): fetch a published note by technology slug and note slug, then call notFound() when absent."
+        description="This note may be unpublished or the link is out of date."
       />
     );
   }

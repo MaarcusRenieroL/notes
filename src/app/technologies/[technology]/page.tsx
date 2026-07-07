@@ -14,7 +14,7 @@ export default async function TechnologyPage({ params }: TechnologyPageProps) {
     return (
       <NotFoundPanel
         title="technology shelf missing"
-        description="TODO(core): resolve this from categories and return the real 404 boundary once content routing is wired."
+        description="No technology shelf matches this address."
       />
     );
   }
