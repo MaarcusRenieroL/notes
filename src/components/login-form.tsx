@@ -9,16 +9,11 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { authClient } from "~/server/auth/client";
 
-export const seededAdminCredentials = {
-  email: "admin@notes.maarcus.dev",
-  password: "notes-admin-demo",
-};
-
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState(seededAdminCredentials.email);
-  const [password, setPassword] = useState(seededAdminCredentials.password);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -53,14 +48,8 @@ export function LoginForm() {
       </span>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">admin login</h1>
       <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-        Seeded local credentials are ready for development. Public notes remain
-        readable without signing in.
+        Public notes remain readable without signing in.
       </p>
-
-      <div className="border-border/70 bg-background/45 text-muted-foreground mt-4 grid gap-1 border p-3 font-mono text-xs">
-        <span>email: {seededAdminCredentials.email}</span>
-        <span>password: {seededAdminCredentials.password}</span>
-      </div>
 
       <form className="mt-5 grid gap-3" onSubmit={handleSubmit}>
         <div className="grid gap-1.5">

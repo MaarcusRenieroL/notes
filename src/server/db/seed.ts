@@ -20,11 +20,15 @@ import {
   type SeedNote,
 } from "./seed-content";
 
-// Admin credentials come from env in production; the fallbacks mirror the
-// values shown on the local /auth/sign-in form.
+if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+  throw new Error(
+    "ADMIN_EMAIL and ADMIN_PASSWORD must be set in the environment to seed an admin user.",
+  );
+}
+
 const ADMIN = {
-  email: process.env.ADMIN_EMAIL ?? "admin@notes.maarcus.dev",
-  password: process.env.ADMIN_PASSWORD ?? "notes-admin-demo",
+  email: process.env.ADMIN_EMAIL,
+  password: process.env.ADMIN_PASSWORD,
   name: process.env.ADMIN_NAME ?? "Maarcus Reniero L",
 };
 
@@ -64,7 +68,7 @@ async function seedAdmin() {
     password: await hashPassword(ADMIN.password),
   });
 
-  console.log(`• seeded admin: ${ADMIN.email} / ${ADMIN.password}`);
+  console.log(`• seeded admin: ${ADMIN.email}`);
 }
 
 async function seedContent() {
