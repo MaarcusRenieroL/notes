@@ -37,7 +37,9 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_VERCEL_URL: process.env.NEXT_PUBLIC_VERCEL_URL,
   },
-  skipValidation: false,
+  // Docker builds run `next build` without real secrets available; real
+  // values are supplied at container start, where this stays false.
+  skipValidation: !!process.env.SKIP_ENV_VALIDATION,
   emptyStringAsUndefined: true,
   onValidationError: (error: ZodError) => {
     console.error(

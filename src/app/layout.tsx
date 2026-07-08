@@ -40,6 +40,11 @@ export const metadata: Metadata = {
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
+// Nearly every route reads live content from the DB (admin edits should show
+// up immediately, and no DB is reachable during a Docker image build), so
+// render everything per-request instead of prerendering at build time.
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

@@ -3,6 +3,10 @@ import { getCollections, getPublishedNotes } from "~/server/content/queries";
 
 const baseUrl = "https://notes.maarcus.dev";
 
+// Reads live content from the DB, which isn't reachable during a Docker
+// image build; render per-request instead of prerendering at build time.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [collections, notes] = await Promise.all([
     getCollections(),

@@ -5,6 +5,9 @@ import { requireAdmin } from "~/server/auth/guard";
 
 // Server-side gate + persistent chrome for the whole /admin tree. This backs up
 // the proxy redirect so admin pages are protected even if middleware is bypassed.
+// Admin pages are auth-gated and always read live data, so never prerender them.
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({
   children,
 }: {

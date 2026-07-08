@@ -13,6 +13,9 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.ufs.sh" }],
   },
+  // Self-contained build output for Docker: bundles only the deps a
+  // production server needs, so the runtime image doesn't need node_modules.
+  output: "standalone",
 };
 
 export default nextConfig;
